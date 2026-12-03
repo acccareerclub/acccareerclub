@@ -25,10 +25,7 @@ import {
   FaUserTie,
   FaBuilding,
   FaEnvelope,
-  FaGraduationCap,
-  FaChalkboardTeacher,
   FaVideo,
-  FaUserCircle,
 } from "react-icons/fa";
 import { MdOutlineSchool, MdOutlineEmojiEvents } from "react-icons/md";
 import Logo from "../assets/logo/Careerclublogo.png";
@@ -255,10 +252,10 @@ const AboutUsClient = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#E7E3D8] via-[#E7E3D8]/90 to-[#D3A16D]/20">
-      {/* ================= HERO ================= */}
+      {/* ================= HERO (REDUCED HEIGHT) ================= */}
       <section
         ref={heroRef}
-        className="relative overflow-hidden bg-gradient-to-br from-[#3D444C] via-[#3D444C] to-[#994D35] py-20 md:py-28 px-4 sm:px-6 lg:px-8"
+        className="relative overflow-hidden bg-gradient-to-br from-[#3D444C] via-[#3D444C] to-[#994D35] py-10 md:py-14 px-4 sm:px-6 lg:px-8"
       >
         <div
           className="absolute inset-0 opacity-10"
@@ -295,16 +292,16 @@ const AboutUsClient = () => {
             initial={{ scale: 0, rotate: -180 }}
             animate={heroInView ? { scale: 1, rotate: 0 } : {}}
             transition={{ duration: 0.8, type: "spring" }}
-            className="mb-6 flex justify-center"
+            className="mb-4 flex justify-center"
           >
-            <div className="w-24 h-24 md:w-32 md:h-32 relative bg-white/10 backdrop-blur-sm rounded-3xl p-3 border border-[#D3A16D]/30">
+            <div className="w-16 h-16 md:w-20 md:h-20 relative bg-white/10 backdrop-blur-sm rounded-2xl p-2 border border-[#D3A16D]/30">
               <div className="relative w-full h-full">
                 <Image
                   src={Logo}
                   alt="ACC Career Club Logo"
                   fill
                   className="object-contain"
-                  sizes="(max-width: 768px) 96px, 128px"
+                  sizes="(max-width: 768px) 64px, 80px"
                   priority
                 />
               </div>
@@ -315,10 +312,10 @@ const AboutUsClient = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={heroInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.3, duration: 0.6 }}
-            className="inline-flex items-center gap-2 bg-[#D3A16D]/20 backdrop-blur-sm px-4 py-2 rounded-full border border-[#D3A16D]/30 mb-6"
+            className="inline-flex items-center gap-2 bg-[#D3A16D]/20 backdrop-blur-sm px-3 py-1.5 rounded-full border border-[#D3A16D]/30 mb-4"
           >
-            <FaStar className="text-[#D3A16D] text-sm" />
-            <span className="text-[#E7E3D8] text-sm font-medium">
+            <FaStar className="text-[#D3A16D] text-xs" />
+            <span className="text-[#E7E3D8] text-xs md:text-sm font-medium">
               Adamjee Cantonment College
             </span>
           </motion.div>
@@ -327,7 +324,7 @@ const AboutUsClient = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={heroInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.4, duration: 0.6 }}
-            className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#E7E3D8] mb-4"
+            className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#E7E3D8] mb-3"
           >
             About <span className="text-[#D3A16D]">Us</span>
           </motion.h1>
@@ -336,109 +333,63 @@ const AboutUsClient = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={heroInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.5, duration: 0.6 }}
-            className="text-[#E7E3D8]/70 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed"
+            className="text-[#E7E3D8]/80 text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
           >
             Empowering students of Adamjee Cantonment College to achieve their
             career dreams through guidance, connections, and opportunities.
           </motion.p>
-
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={heroInView ? { scaleX: 1 } : {}}
-            transition={{ delay: 0.7, duration: 0.8 }}
-            className="w-24 h-1 bg-gradient-to-r from-[#D3A16D] to-[#994D35] mx-auto mt-8 rounded-full"
-          />
         </div>
       </section>
 
-      {/* ================= STATS ================= */}
-      <Section className="py-12 md:py-16 px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
+      {/* ================= MEET THE TEAM (MOVED UP & NO ENTRY ANIM) ================= */}
+      <section className="py-10 md:py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#D3A16D]/5 to-transparent">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
-            {statCards.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <motion.div
-                  key={index}
-                  variants={itemVariants}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-5 md:p-6 text-center border-2 border-[#D3A16D]/10"
-                >
-                  <div
-                    className="w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                    style={{ backgroundColor: `${stat.color}15` }}
-                  >
-                    <Icon
-                      className="text-2xl md:text-3xl"
-                      style={{ color: stat.color }}
-                    />
-                  </div>
-                  <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-[#3D444C] mb-1">
-                    {loadingData ? (
-                      <span className="inline-block w-16 h-8 rounded bg-[#3D444C]/10 animate-pulse" />
-                    ) : (
-                      stat.value
-                    )}
-                  </h3>
-                  <p className="text-gray-500 text-xs md:text-sm font-medium">
-                    {stat.label}
-                  </p>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </Section>
-
-      {/* ================= MEET THE TEAM ================= */}
-      <Section className="py-16 md:py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#D3A16D]/5 to-transparent">
-        <div className="max-w-7xl mx-auto">
-          <motion.div variants={itemVariants} className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 bg-[#994D35]/10 px-4 py-2 rounded-full mb-4">
+          <div className="text-center mb-8 md:mb-12">
+            <div className="inline-flex items-center gap-2 bg-[#994D35]/10 px-4 py-1.5 rounded-full mb-3">
               <FaUserTie className="text-[#994D35]" />
-              <span className="text-[#994D35] text-sm font-semibold">
+              <span className="text-[#994D35] text-xs md:text-sm font-semibold">
                 Our Leadership
               </span>
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-[#3D444C] mb-4">
+            <h2 className="text-2xl md:text-4xl font-bold text-[#3D444C] mb-2">
               Meet The <span className="text-[#994D35]">Team</span>
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
+            <p className="text-gray-600 text-sm md:text-base max-w-2xl mx-auto">
               Passionate individuals dedicated to your success
             </p>
-            <div className="w-20 h-1 bg-gradient-to-r from-[#D3A16D] to-[#994D35] mx-auto mt-4 rounded-full"></div>
-          </motion.div>
+            <div className="w-16 md:w-20 h-1 bg-gradient-to-r from-[#D3A16D] to-[#994D35] mx-auto mt-4 rounded-full"></div>
+          </div>
 
-          {/* Loading skeletons */}
+          {/* Loading shimmer cards (Fixed 2 columns on mobile) */}
           {loadingData ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
-                  className="bg-white rounded-2xl p-5 shadow-lg animate-pulse"
+                  className="bg-white rounded-2xl p-3 md:p-5 shadow-lg animate-pulse flex flex-col"
                 >
-                  <div className="w-full aspect-square rounded-2xl bg-[#3D444C]/10 mb-4" />
+                  <div className="w-full aspect-square rounded-xl md:rounded-2xl bg-[#3D444C]/10 mb-3" />
                   <div className="h-4 w-3/4 mx-auto rounded bg-[#3D444C]/10 mb-2" />
                   <div className="h-3 w-1/2 mx-auto rounded bg-[#3D444C]/10" />
                 </div>
               ))}
             </div>
           ) : team.length === 0 ? (
-            <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
-              <FaUserTie className="text-5xl text-[#3D444C]/20 mx-auto mb-4" />
+            <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 text-center">
+              <FaUserTie className="text-4xl md:text-5xl text-[#3D444C]/20 mx-auto mb-4" />
               <p className="text-gray-500">Team information coming soon.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            /* Actual Team Grid (2 cols on mobile) */
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
               {team.map((member, index) => (
                 <motion.div
                   key={member._id || index}
-                  variants={itemVariants}
                   whileHover={{ y: -8 }}
-                  className="bg-white rounded-2xl p-4 md:p-5 text-center shadow-lg hover:shadow-2xl transition-all duration-300 group flex flex-col"
+                  className="bg-white rounded-2xl p-3 md:p-5 text-center shadow-lg hover:shadow-2xl transition-all duration-300 group flex flex-col"
                 >
-                  {/* ✅ Big square profile image */}
-                  <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#3D444C] to-[#994D35] mb-4 shadow-md group-hover:scale-[1.02] transition-transform duration-300">
+                  {/* Big square profile image */}
+                  <div className="relative w-full aspect-square rounded-xl md:rounded-2xl overflow-hidden bg-gradient-to-br from-[#3D444C] to-[#994D35] mb-3 md:mb-4 shadow-md group-hover:scale-[1.02] transition-transform duration-300">
                     {member.profilePicture ? (
                       <Image
                         src={member.profilePicture}
@@ -449,50 +400,88 @@ const AboutUsClient = () => {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-white text-4xl md:text-5xl font-bold">
+                        <span className="text-white text-3xl md:text-5xl font-bold">
                           {member.fullName?.[0]?.toUpperCase() || "?"}
                         </span>
                       </div>
                     )}
 
                     {/* Role badge */}
-                    <div className="absolute bottom-2 left-2 right-2 flex justify-center">
-                      <span className="inline-block w-full text-center bg-[#a77137]/95 backdrop-blur-sm text-white text-[9px] md:text-[10px] lg:text-xs font-bold uppercase tracking-wider px-2 py-1.5 rounded-md shadow-md leading-tight line-clamp-2">
+                    <div className="absolute bottom-1.5 left-1.5 right-1.5 md:bottom-2 md:left-2 md:right-2 flex justify-center">
+                      <span className="inline-block w-full text-center bg-[#a77137]/95 backdrop-blur-sm text-white text-[8px] md:text-[10px] lg:text-xs font-bold uppercase tracking-wider px-1.5 py-1 md:px-2 md:py-1.5 rounded md:rounded-md shadow-md leading-tight line-clamp-2">
                         {member.roleDisplay}
                       </span>
                     </div>
                   </div>
 
                   {/* Name */}
-                  <h3 className="text-sm md:text-base font-bold text-[#3D444C] leading-snug line-clamp-2 mb-1">
+                  <h3 className="text-xs md:text-base font-bold text-[#3D444C] leading-snug line-clamp-2 mb-1">
                     {member.fullName}
                   </h3>
 
                   {/* Department */}
                   {member.department && (
-                    <p className="text-[11px] md:text-xs text-gray-500 line-clamp-1 mb-2">
+                    <p className="text-[10px] md:text-xs text-gray-500 line-clamp-1 mb-2">
                       {member.department}
                     </p>
                   )}
 
-                  {/* Email — hidden for moderators (member.email is null) */}
+                  {/* Email */}
                   {member.email && (
                     <a
                       href={`mailto:${member.email}`}
-                      className="mt-auto inline-flex items-center justify-center gap-1.5 text-[10px] md:text-xs text-[#994D35] hover:text-[#3D444C] font-semibold break-all transition-colors"
+                      className="mt-auto inline-flex items-center justify-center gap-1 text-[9px] md:text-xs text-[#994D35] hover:text-[#3D444C] font-semibold break-all transition-colors"
                       title={member.email}
                     >
-                      <FaEnvelope className="shrink-0 text-[10px]" />
+                      <FaEnvelope className="shrink-0 text-[9px] md:text-[10px]" />
                       <span className="truncate">{member.email}</span>
                     </a>
                   )}
 
-                  {/* Spacer for members without email so cards align */}
                   {!member.email && <div className="mt-auto" />}
                 </motion.div>
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* ================= STATS (MOVED DOWN) ================= */}
+      <Section className="py-12 md:py-16 px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-6">
+            {statCards.map((stat, index) => {
+              const Icon = stat.icon;
+              return (
+                <motion.div
+                  key={index}
+                  variants={itemVariants}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-4 md:p-6 text-center border-2 border-[#D3A16D]/10"
+                >
+                  <div
+                    className="w-12 h-12 md:w-16 md:h-16 rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4"
+                    style={{ backgroundColor: `${stat.color}15` }}
+                  >
+                    <Icon
+                      className="text-xl md:text-3xl"
+                      style={{ color: stat.color }}
+                    />
+                  </div>
+                  <h3 className="text-xl md:text-3xl lg:text-4xl font-bold text-[#3D444C] mb-1">
+                    {loadingData ? (
+                      <span className="inline-block w-12 h-6 md:w-16 md:h-8 rounded bg-[#3D444C]/10 animate-pulse" />
+                    ) : (
+                      stat.value
+                    )}
+                  </h3>
+                  <p className="text-gray-500 text-[10px] md:text-sm font-medium">
+                    {stat.label}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </Section>
 
