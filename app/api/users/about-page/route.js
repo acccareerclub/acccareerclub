@@ -12,25 +12,36 @@ export const revalidate = 300;
 
 // ─────────────────────────────────────────────────────────────
 // Roles that should NOT appear in the team grid
-// (these are "regular" roles, not leadership positions)
 // ─────────────────────────────────────────────────────────────
 const NON_STAFF_ROLES = new Set(["member", "alumni", ""]);
 
-// ─────────────────────────────────────────────────────────────
-// Display priority — leaders first
-// Works with BOTH spellings of "moderator"
-// ─────────────────────────────────────────────────────────────
-const ROLE_PRIORITY = {
-  modarator: 0,
-  moderator: 0,
-  prefect: 1,
-  assistant_prefect: 2,
-  itsecretary: 3,
-  // anything else (custom roles) → 99
-};
-
 // Roles that should NOT have their email shown
 const HIDE_EMAIL_ROLES = new Set(["modarator", "moderator"]);
+
+// ─────────────────────────────────────────────────────────────
+// Display priority — leaders first based on your custom order
+// ─────────────────────────────────────────────────────────────
+function getRolePriority(roleKey) {
+  if (!roleKey) return 99;
+  const r = roleKey.toLowerCase();
+
+  if (r === "modarator" || r === "moderator") return 0; // Moderator (Top)
+  if (r === "prefect") return 1;
+  if (r === "assistant_prefect") return 2;
+  if (r === "itsecretary") return 3;
+  
+  // Any other secretary (e.g., "secretary_of_bcs", "general_secretary")
+  if (r.includes("secretary") && r !== "itsecretary") return 4;
+  
+  // Any representative
+  if (r.includes("representative")) return 5;
+  
+  // Any student ambassador
+  if (r.includes("ambassador")) return 6;
+  
+  // All other custom/dynamic roles (executives, etc.)
+  return 7;
+}
 
 // ============= GET: public stats + team =============
 export async function GET() {
@@ -55,10 +66,7 @@ export async function GET() {
       Session.countDocuments({ isActive: true }),
     ]);
 
-    // ---------- Team ----------
-    // ✅ Fetch ALL active users who are NOT members/alumni.
-    // This automatically captures any custom role, misspelling, or
-    // future role — no hardcoded list required.
+    // ---------- Team Users ----------
     const teamUsers = await User.find({
       isActive: true,
       role: { $nin: [...NON_STAFF_ROLES] },
@@ -67,10 +75,6 @@ export async function GET() {
         "fullName email role executiveBranch personalInfo.profilePicture department membershipId",
       )
       .lean();
-
-    console.log(
-      `👥 About-page team query returned ${teamUsers.length} users`,
-    );
 
     // ---------- Build role display name lookup ----------
     const dynamicRoles = await DynamicRole.find({}).lean();
@@ -83,11 +87,8 @@ export async function GET() {
     const team = teamUsers.map((u) => {
       const roleKey = (u.role || "").toLowerCase();
 
-      const priority =
-        ROLE_PRIORITY[roleKey] !== undefined
-          ? ROLE_PRIORITY[roleKey]
-          : 99; // custom / unknown roles go last
-
+      // Use the custom priority function
+      const priority = getRolePriority(roleKey);
       const hideEmail = HIDE_EMAIL_ROLES.has(roleKey);
 
       // Display name priority: DynamicRole > hardcoded label > title-cased role
@@ -110,7 +111,7 @@ export async function GET() {
       };
     });
 
-    // Sort: priority first, then name
+    // Sort: priority first, then alphabetically by name for ties
     team.sort((a, b) => {
       if (a.priority !== b.priority) return a.priority - b.priority;
       return (a.fullName || "").localeCompare(b.fullName || "");

@@ -456,8 +456,8 @@ const AboutUsClient = () => {
                     )}
 
                     {/* Role badge */}
-                    <div className="absolute bottom-2 left-2 right-2">
-                      <span className="inline-block w-full text-center bg-[#a77137] text-white text-[10px] md:text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-full shadow-md">
+                    <div className="absolute bottom-2 left-2 right-2 flex justify-center">
+                      <span className="inline-block w-full text-center bg-[#a77137]/95 backdrop-blur-sm text-white text-[9px] md:text-[10px] lg:text-xs font-bold uppercase tracking-wider px-2 py-1.5 rounded-md shadow-md leading-tight line-clamp-2">
                         {member.roleDisplay}
                       </span>
                     </div>
