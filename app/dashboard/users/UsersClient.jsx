@@ -72,6 +72,8 @@ const UserRow = ({
   roleColors,
   onVerify,
   verifyLoad,
+  onReject, // NEW
+  rejectLoad, // NEW
   indentLevel = 0,
 }) => {
   const displayRole = roleLabels[user.role] || user.role || "Unknown";
@@ -83,8 +85,7 @@ const UserRow = ({
       : "";
 
   // ✅ Hide ring for moderators (both spellings)
-  const isModerator =
-    user.role === "modarator" || user.role === "moderator";
+  const isModerator = user.role === "modarator" || user.role === "moderator";
 
   return (
     <div
@@ -198,18 +199,34 @@ const UserRow = ({
         </Link>
 
         {!user.isVerified && (
-          <button
-            onClick={() => onVerify(user._id)}
-            disabled={verifyLoad === user._id}
-            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors disabled:opacity-50"
-            title="Verify User"
-          >
-            {verifyLoad === user._id ? (
-              <FaSpinner className="animate-spin" />
-            ) : (
-              <FaUserCheck />
-            )}
-          </button>
+          <>
+            <button
+              onClick={() => onVerify(user._id)}
+              disabled={verifyLoad === user._id || rejectLoad === user._id}
+              className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors disabled:opacity-50"
+              title="Accept / Verify User"
+            >
+              {verifyLoad === user._id ? (
+                <FaSpinner className="animate-spin" />
+              ) : (
+                <FaCheckCircle />
+              )}
+              <span className="hidden sm:inline">Accept</span>
+            </button>
+            <button
+              onClick={() => onReject(user)}
+              disabled={verifyLoad === user._id || rejectLoad === user._id}
+              className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:opacity-50"
+              title="Reject & Delete User"
+            >
+              {rejectLoad === user._id ? (
+                <FaSpinner className="animate-spin" />
+              ) : (
+                <FaTimesCircle />
+              )}
+              <span className="hidden sm:inline">Reject</span>
+            </button>
+          </>
         )}
       </div>
     </div>
@@ -278,8 +295,14 @@ const UsersClient = () => {
   const [dynamicRoles, setDynamicRoles] = useState([]);
   const [totalUsers, setTotalUsers] = useState(0);
   const [unverifiedCount, setUnverifiedCount] = useState(0);
+  const [rejectLoad, setRejectLoad] = useState(null);
 
   const handleUserAdded = () => fetchUsers();
+
+  const pendingUsers = useMemo(
+    () => users.filter((u) => u.isVerified === false),
+    [users],
+  );
 
   // Role label + color maps
   const { roleLabels, roleColors } = useMemo(() => {
@@ -391,11 +414,50 @@ const UsersClient = () => {
     }
   };
 
+  const handleReject = async (user) => {
+    const reason = window.prompt(
+      `Reject "${user.fullName}"?\n\nThis will DELETE their account.\n\nOptional reason (shown in email):`,
+      "",
+    );
+    // prompt returns null if cancelled
+    if (reason === null) return;
+
+    if (
+      !confirm(
+        `Are you sure you want to REJECT and DELETE "${user.fullName}"?\nThis cannot be undone.`,
+      )
+    )
+      return;
+
+    setRejectLoad(user._id);
+    try {
+      const response = await fetch("/api/secure/delete-user-request", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user._id, reason }),
+        credentials: "include",
+      });
+      const data = await response.json();
+      if (data.success) {
+        toast.success(data.message || "Request rejected and user removed");
+        fetchUsers();
+      } else {
+        toast.error(data.message || "Failed to reject user");
+      }
+    } catch (error) {
+      console.error("Reject error:", error);
+      toast.error("Failed to reject user");
+    } finally {
+      setRejectLoad(null);
+    }
+  };
+
   // ==================== PRINT ACTIVE MEMBERS ====================
   const handlePrintActiveMembers = () => {
     // Active only, exclude moderators
     const activeUsers = users.filter((u) => {
       if (u.isActive === false) return false;
+      if (u.isVerified === false) return false;
       if (u.role === "modarator" || u.role === "moderator") return false;
       return true;
     });
@@ -822,23 +884,21 @@ const UsersClient = () => {
 
   // ==================== ORGANIZE BY HIERARCHY ====================
   const hierarchy = useMemo(() => {
-    // Helper to filter by role
-    const byRole = (role) => users.filter((u) => u.role === role);
+    const verified = users.filter((u) => u.isVerified !== false);
+    const byRole = (role) => verified.filter((u) => u.role === role);
     const byBranch = (branch) =>
-      users.filter(
+      verified.filter(
         (u) => u.role === "executive_member" && u.executiveBranch === branch,
       );
 
-    // Get all unique executive branches
     const executiveBranches = Array.from(
       new Set(
-        users
+        verified
           .filter((u) => u.role === "executive_member" && u.executiveBranch)
           .map((u) => u.executiveBranch),
       ),
     );
 
-    // Get all dynamic roles (excluding executive_member)
     const dynamicRolesList = dynamicRoles
       .filter((r) => r.roleKey !== "executive_member")
       .map((r) => r.roleKey);
@@ -848,7 +908,6 @@ const UsersClient = () => {
       moderatorsAlt: byRole("moderator"),
       prefects: byRole("prefect"),
       assistantPrefects: byRole("assistant_prefect"),
-      // Branches: itsecretary + dynamic roles
       branches: [
         { key: "itsecretary", label: "IT Secretary" },
         ...dynamicRolesList.map((key) => ({
@@ -860,11 +919,9 @@ const UsersClient = () => {
         heads: byRole(branch.key),
         executives: byBranch(branch.key),
       })),
-      // Executive members with no branch
-      executivesNoBranch: users.filter(
+      executivesNoBranch: verified.filter(
         (u) => u.role === "executive_member" && !u.executiveBranch,
       ),
-      // General members
       members: byRole("member"),
     };
   }, [users, dynamicRoles, roleLabels]);
@@ -896,6 +953,8 @@ const UsersClient = () => {
     roleColors,
     onVerify: handleVerify,
     verifyLoad,
+    onReject: handleReject,
+    rejectLoad,
   };
 
   return (
@@ -906,10 +965,10 @@ const UsersClient = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-8 mb-6">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#3D444C]">
+            <h1 className=" text-xl md:text-3xl font-bold text-[#3D444C]">
               User Management
             </h1>
-            <p className="text-gray-600 mt-1">
+            <p className="text-gray-600 text-sm md:text-md mt-1">
               Manage members organized by hierarchy
             </p>
           </div>
@@ -948,30 +1007,29 @@ const UsersClient = () => {
           <div className="flex flex-col md:flex-row gap-4">
             <form onSubmit={handleSearch} className="flex-1 flex gap-2">
               <div className="relative flex-1">
-                <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search by name, email, phone, ID, or roll number..."
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D3A16D] focus:border-transparent"
+                  className="w-full px-3 md:px-6  py-2 md:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D3A16D] focus:border-transparent"
                 />
               </div>
               <button
                 type="submit"
-                className="px-6 py-2.5 bg-[#994D35] text-white rounded-lg hover:bg-[#D3A16D] transition-colors"
+                className="px-3 md:px-6  py-1 md:py-2.5 bg-[#994D35] text-white rounded-lg hover:bg-[#D3A16D] transition-colors"
               >
-                Search
+                <FaSearch className="text-white" />
               </button>
             </form>
 
-            <div className="flex items-center gap-2">
-              <FaFilter className="text-gray-400" />
+            <div className="flex items-center gap-2 w-full md:w-auto md:flex-shrink-0">
+              <FaFilter className="text-gray-400 flex-shrink-0" />
               <select
                 value={filterRole}
                 onChange={(e) => setFilterRole(e.target.value)}
-                className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D3A16D] focus:border-transparent bg-white"
+                className="w-full md:w-auto min-w-0 max-w-full text-sm md:text-md truncate px-2 md:px-4 py-1 md:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D3A16D] focus:border-transparent bg-white"
               >
                 <option value="all">All Roles</option>
                 {roleFilterList.map((role) => (
@@ -983,6 +1041,30 @@ const UsersClient = () => {
             </div>
           </div>
         </div>
+
+        {/* ==================== PENDING REQUESTS ==================== */}
+        {pendingUsers.length > 0 && (
+          <Section
+            title="Pending Requests"
+            count={pendingUsers.length}
+            icon={FaClock}
+            color="#D97706"
+            style={{ marginBottom: "1.5rem" }}
+          >
+            {pendingUsers.map((u) => (
+              <UserRow
+                key={u._id}
+                user={u}
+                roleLabels={roleLabels}
+                roleColors={roleColors}
+                onVerify={handleVerify}
+                verifyLoad={verifyLoad}
+                onReject={handleReject}
+                rejectLoad={rejectLoad}
+              />
+            ))}
+          </Section>
+        )}
 
         {/* ==================== HIERARCHY SECTIONS ==================== */}
         <div className="space-y-6">
