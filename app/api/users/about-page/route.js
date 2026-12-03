@@ -23,24 +23,32 @@ const HIDE_EMAIL_ROLES = new Set(["modarator", "moderator"]);
 // ─────────────────────────────────────────────────────────────
 function getRolePriority(roleKey) {
   if (!roleKey) return 99;
-  const r = roleKey.toLowerCase();
+  
+  // Normalize: lowercase and replace hyphens/underscores with spaces
+  const r = roleKey.toLowerCase().replace(/[-_]+/g, " ").trim();
 
   if (r === "modarator" || r === "moderator") return 0; // Moderator (Top)
   if (r === "prefect") return 1;
-  if (r === "assistant_prefect") return 2;
-  if (r === "itsecretary") return 3;
+  if (r === "assistant prefect") return 2;
+
+  // General & Joint Secretaries come right after Assistant Prefect
+  if (r === "general secretary") return 3;
+  if (r === "joint secretary") return 4;
+
+  if (r === "it secretary" || r === "itsecretary") return 5;
   
-  // Any other secretary (e.g., "secretary_of_bcs", "general_secretary")
-  if (r.includes("secretary") && r !== "itsecretary") return 4;
+  // Any other secretary (e.g., "secretary of bcs", "secretary of english dept")
+  // Note: This excludes the ones already caught above
+  if (r.includes("secretary")) return 6;
   
   // Any representative
-  if (r.includes("representative")) return 5;
+  if (r.includes("representative")) return 7;
   
   // Any student ambassador
-  if (r.includes("ambassador")) return 6;
+  if (r.includes("ambassador")) return 8;
   
   // All other custom/dynamic roles (executives, etc.)
-  return 7;
+  return 9;
 }
 
 // ============= GET: public stats + team =============
@@ -80,22 +88,27 @@ export async function GET() {
     const dynamicRoles = await DynamicRole.find({}).lean();
     const dynamicRoleMap = {};
     dynamicRoles.forEach((r) => {
-      if (r.roleKey) dynamicRoleMap[r.roleKey.toLowerCase()] = r.displayName;
+      if (r.roleKey) {
+        // Normalize dynamic role keys just in case (e.g., "Joint-Secretary" -> "joint secretary")
+        const normalizedKey = r.roleKey.toLowerCase().replace(/[-_]+/g, " ").trim();
+        dynamicRoleMap[normalizedKey] = r.displayName;
+      }
     });
 
     // ---------- Build the team array ----------
     const team = teamUsers.map((u) => {
-      const roleKey = (u.role || "").toLowerCase();
+      const rawRoleKey = (u.role || "").toLowerCase();
+      const normalizedRoleKey = rawRoleKey.replace(/[-_]+/g, " ").trim();
 
-      // Use the custom priority function
-      const priority = getRolePriority(roleKey);
-      const hideEmail = HIDE_EMAIL_ROLES.has(roleKey);
+      // Use the custom priority function (pass the normalized string)
+      const priority = getRolePriority(normalizedRoleKey);
+      const hideEmail = HIDE_EMAIL_ROLES.has(normalizedRoleKey);
 
       // Display name priority: DynamicRole > hardcoded label > title-cased role
       const roleDisplay =
-        dynamicRoleMap[roleKey] ||
-        roleLabel(roleKey) ||
-        titleCase(roleKey);
+        dynamicRoleMap[normalizedRoleKey] ||
+        roleLabel(normalizedRoleKey) ||
+        titleCase(normalizedRoleKey);
 
       return {
         _id: u._id,
@@ -147,20 +160,25 @@ export async function GET() {
 
 // ---------- Helpers ----------
 function roleLabel(role) {
+  // We normalize the lookup here too
+  const r = String(role).toLowerCase().replace(/[-_]+/g, " ").trim();
+  
   const map = {
     modarator: "Moderator",
     moderator: "Moderator",
     prefect: "Prefect",
-    assistant_prefect: "Assistant Prefect",
+    "assistant prefect": "Assistant Prefect",
+    "general secretary": "General Secretary",
+    "joint secretary": "Joint Secretary",
+    "it secretary": "IT Secretary",
     itsecretary: "IT Secretary",
     admin: "Administrator",
     treasurer: "Treasurer",
     secretary: "Secretary",
     president: "President",
-    vice_president: "Vice President",
-    "vice-president": "Vice President",
+    "vice president": "Vice President",
   };
-  return map[role] || null;
+  return map[r] || null;
 }
 
 function titleCase(str = "") {
