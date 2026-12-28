@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa";
 import { FaUsersBetweenLines } from "react-icons/fa6";
 import { TiUserDelete } from "react-icons/ti";
+import { IoIdCardOutline } from "react-icons/io5";
 
 const AppSettingsClient = () => {
   // Settings items with icons, descriptions, and links
@@ -31,6 +32,14 @@ const AppSettingsClient = () => {
       icon: FaBriefcase,
       color: "#994D35",
       link: "/dashboard/settings/designation",
+    },
+    {
+      id: "id-card",
+      title: "ID Cards",
+      description: "Customize ID card design and information.",
+      icon: IoIdCardOutline,
+      color: "#994D35",
+      link: "/dashboard/settings/id-card",
     },
     {
       id: "alumni",
